@@ -2,7 +2,13 @@
   "name": "wordgame",
   "private": true,
   "devDependencies": {
-    "@types/bun": "latest"
+    "@types/bun": "latest",
+    "sass": "^1.108.2"
+  },
+  "scripts": {
+    "sass": "sass src/styles:public/css",
+    "sass:watch": "sass --watch src/styles:public/css",
+    "dev": "bun run sass:watch & bun --hot src/index.ts"
   },
   "peerDependencies": {
     "typescript": "^5"
