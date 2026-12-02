@@ -11,6 +11,8 @@ const ANSWERS = [
 
 const found = [];
 let score = 0;
+let current = "";             // word being built by tapping tiles
+let outerOrder = [...OUTER];  // display order of the outer tiles (shuffle changes this)
 const $ = (id) => document.getElementById(id);
 
 const isPangram = (word) => new Set(word).size === 7;
@@ -20,6 +22,8 @@ function points(word) {
   if (isPangram(word)) p += 7;
   return p;
 }
+
+const MAX_SCORE = ANSWERS.reduce((sum, w) => sum + points(w), 0);
 
 // Returns an error message, or null if the word is valid.
 function check(word) {
@@ -32,8 +36,9 @@ function check(word) {
 }
 
 function submit() {
-  const word = $("guess").value.trim().toLowerCase();
-  $("guess").value = "";
+  const word = current;
+  current = "";
+  renderCurrent();
   const error = check(word);
   if (error) {
     $("message").textContent = error;
@@ -46,15 +51,53 @@ function submit() {
 }
 
 function render() {
-  $("score").textContent = score;
-  $("count").textContent = found.length + " / " + ANSWERS.length;
-  $("found").textContent = [...found].sort().join(", ");
+  $("score").textContent = score + " / " + MAX_SCORE + " points";
+  $("count").textContent = found.length + " / " + ANSWERS.length + " words";
+  const list = $("found");
+  list.replaceChildren(...[...found].sort().map((w) => {
+    const li = document.createElement("li");
+    li.textContent = w;
+    return li;
+  }));
 }
 
-$("center").textContent = CENTER.toUpperCase();
-$("outer").textContent = OUTER.join(" ").toUpperCase();
-$("form").addEventListener("submit", (e) => {
-  e.preventDefault();
-  submit();
+function renderCurrent() {
+  $("current").textContent = current;
+}
+
+// Tile 0 is the center; tiles 1-6 go clockwise from the top.
+const tiles = document.querySelectorAll("#hive .tile");
+
+function buildHive() {
+  [CENTER, ...outerOrder].forEach((letter, i) => {
+    const tile = tiles[i];
+    tile.dataset.letter = letter;
+    tile.setAttribute("aria-label", letter.toUpperCase());
+    tile.style.backgroundImage =
+      'url("assets/Wood%20Letters/Capital-' + letter.toUpperCase() + '.png")';
+  });
+}
+
+function shuffle() {
+  for (let i = outerOrder.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [outerOrder[i], outerOrder[j]] = [outerOrder[j], outerOrder[i]];
+  }
+  buildHive();
+}
+
+tiles.forEach((tile) => {
+  tile.addEventListener("click", () => {
+    current += tile.dataset.letter;
+    renderCurrent();
+  });
 });
+$("delete").addEventListener("click", () => {
+  current = current.slice(0, -1);
+  renderCurrent();
+});
+$("shuffle").addEventListener("click", shuffle);
+$("enter").addEventListener("click", submit);
+
+buildHive();
 render();
