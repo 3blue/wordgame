@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>UnLAB Word Game</title>
 <style>
   :root {
@@ -13,7 +13,13 @@
     --ring: #f2c230;
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; }
+  /* App-like shell: the page never scrolls or rubber-bands; content shrinks to fit. */
+  html, body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
   body {
     background: var(--sky);
     color: var(--ink);
@@ -33,24 +39,28 @@
 
   #app {
     max-width: 480px;
-    min-height: 100vh;
-    min-height: 100dvh;
+    height: 100vh;
+    height: 100dvh; /* tracks Safari's toolbars as they show/hide */
+    overflow: hidden;
     margin: 0 auto;
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
     display: flex;
     flex-direction: column;
   }
 
-  /* Found words: fill top-to-bottom, 10 per column. */
+  /* Found words: fill top-to-bottom in columns. The panel takes up to ~a quarter
+     of the screen (max 10 rows) and shows as many rows as fit. */
   #found {
+    flex: 0 0 auto;
     list-style: none;
     margin: 0;
     padding: 1.25rem 1.5rem 0.75rem;
-    height: calc(10 * 1.3em + 2rem);
+    height: clamp(calc(5 * 1.3em + 2rem), 24dvh, calc(10 * 1.3em + 2rem));
     font-size: 0.95rem;
     line-height: 1.3;
     display: grid;
     grid-auto-flow: column;
-    grid-template-rows: repeat(10, 1.3em);
+    grid-template-rows: repeat(auto-fill, 1.3em);
     grid-auto-columns: minmax(5.5rem, max-content);
     column-gap: 1.25rem;
     overflow-x: auto;
@@ -74,7 +84,12 @@
   }
 
   #play {
+    /* Height left over for the controls besides the hive (message, current word,
+       buttons, gaps). The hive gets whatever remains. */
+    --hive-reserve: 11rem;
     flex: 1;
+    min-height: 0;
+    container-type: size;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -86,7 +101,9 @@
   /* Hexagon of tiles joined to the center by spokes. */
   #hive {
     position: relative;
-    width: min(80vw, 340px, 42dvh);
+    width: min(80vw, 340px, 42dvh); /* fallback without container queries */
+    width: min(80vw, 340px, 100cqh - var(--hive-reserve));
+    flex: 0 0 auto;
     aspect-ratio: 1;
   }
   #hive svg {
@@ -150,6 +167,20 @@
   #shuffle { width: 3.5rem; height: 3.5rem; }
   #shuffle svg { width: 100%; height: 100%; }
   #controls button:active { opacity: 0.6; }
+
+  /* Short screens (iPhone SE, any phone with Safari's toolbars showing). */
+  @media (max-height: 700px) {
+    #found { padding-top: 0.75rem; padding-bottom: 0.5rem; }
+    #play {
+      --hive-reserve: 9rem;
+      padding: 0.5rem 1rem 0.75rem;
+      gap: 0.25rem;
+    }
+    #message { font-size: 0.85rem; }
+    #current { font-size: 1.8rem; }
+    #controls .word-btn { font-size: 1.4rem; padding: 0.25rem 0; }
+    #shuffle { width: 3rem; height: 3rem; }
+  }
 </style>
 </head>
 <body>
