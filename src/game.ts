@@ -29,7 +29,11 @@ const found: string[] = [];
 let score = 0;
 let current = ""; // word being built by tapping tiles
 let outerOrder = [...OUTER]; // display order of the outer tiles (shuffle changes this)
-const $ = (id) => document.getElementById(id);
+const $ = (id: string) => {
+  const el = document.getElementById(id);
+  if (!el) throw new Error(`Element ${el} not found.`);
+  return el;
+};
 
 const isPangram = (word: string) => new Set(word).size === 7;
 
