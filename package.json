@@ -1,0 +1,19 @@
+{
+  "name": "wordgame",
+  "private": true,
+  "devDependencies": {
+    "@types/bun": "latest",
+    "sass": "^1.108.2",
+    "vite": "^8.4.1"
+  },
+  "peerDependencies": {
+    "typescript": "^7.0.2"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc",
+    "build": "tsc && vite build",
+    "preview": "vite preview"
+  }
+}

@@ -3,16 +3,32 @@ const CENTER = "v";
 const OUTER = ["c", "d", "e", "i", "t", "u"];
 const ANSWERS = [
   "deductive", // pangram
-  "civet", "civic", "deceive", "deceived", "detective",
-  "device", "dive", "dived", "divide", "divided", "divvied", "duvet",
-  "evict", "evicted", "evictee", "ivied", "vetted", "vice", "vied",
-  "vivid"
+  "civet",
+  "civic",
+  "deceive",
+  "deceived",
+  "detective",
+  "device",
+  "dive",
+  "dived",
+  "divide",
+  "divided",
+  "divvied",
+  "duvet",
+  "evict",
+  "evicted",
+  "evictee",
+  "ivied",
+  "vetted",
+  "vice",
+  "vied",
+  "vivid",
 ];
 
 const found = [];
 let score = 0;
-let current = "";             // word being built by tapping tiles
-let outerOrder = [...OUTER];  // display order of the outer tiles (shuffle changes this)
+let current = ""; // word being built by tapping tiles
+let outerOrder = [...OUTER]; // display order of the outer tiles (shuffle changes this)
 const $ = (id) => document.getElementById(id);
 
 const isPangram = (word) => new Set(word).size === 7;
@@ -29,7 +45,8 @@ const MAX_SCORE = ANSWERS.reduce((sum, w) => sum + points(w), 0);
 function check(word) {
   if (word.length < 4) return "Too short.";
   if (!word.includes(CENTER)) return "Missing center letter.";
-  if ([...word].some((ch) => ch !== CENTER && !OUTER.includes(ch))) return "Bad letters.";
+  if ([...word].some((ch) => ch !== CENTER && !OUTER.includes(ch)))
+    return "Bad letters.";
   if (found.includes(word)) return "Already found.";
   if (!ANSWERS.includes(word)) return "Not in word list.";
   return null;
@@ -54,11 +71,13 @@ function render() {
   $("score").textContent = score + " / " + MAX_SCORE + " points";
   $("count").textContent = found.length + " / " + ANSWERS.length + " words";
   const list = $("found");
-  list.replaceChildren(...[...found].sort().map((w) => {
-    const li = document.createElement("li");
-    li.textContent = w;
-    return li;
-  }));
+  list.replaceChildren(
+    ...[...found].sort().map((w) => {
+      const li = document.createElement("li");
+      li.textContent = w;
+      return li;
+    }),
+  );
 }
 
 function renderCurrent() {
