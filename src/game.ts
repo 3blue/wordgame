@@ -108,9 +108,6 @@ function buildHive() {
 function shuffle() {
   for (let i = outerOrder.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    if (!outerOrder[i] || !outerOrder[j]) {
-      throw new Error(`error`);
-    }
     [outerOrder[i], outerOrder[j]] = [outerOrder[j]!, outerOrder[i]!];
   }
   buildHive();
