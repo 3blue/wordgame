@@ -91,7 +91,7 @@ function renderCurrent() {
 }
 
 // Tile 0 is the center; tiles 1-6 go clockwise from the top.
-const tiles = document.querySelectorAll("#hive .tile");
+const tiles = document.querySelectorAll<HTMLElement>("#hive .tile");
 
 function buildHive() {
   [CENTER, ...outerOrder].forEach((letter, i) => {
@@ -108,7 +108,10 @@ function buildHive() {
 function shuffle() {
   for (let i = outerOrder.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [outerOrder[i], outerOrder[j]] = [outerOrder[j], outerOrder[i]];
+    if (!outerOrder[i] || !outerOrder[j]) {
+      throw new Error(`error`);
+    }
+    [outerOrder[i], outerOrder[j]] = [outerOrder[j]!, outerOrder[i]!];
   }
   buildHive();
 }
