@@ -139,6 +139,8 @@ window.addEventListener("keydown", (e) => {
     addCharToCurrent(e.key);
   } else if (e.key === "Backspace") {
     delCharFromCurrent();
+  } else if (e.key === "Enter") {
+    submit();
   } else {
     return;
   }
