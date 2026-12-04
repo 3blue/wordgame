@@ -126,5 +126,15 @@ $("delete").addEventListener("click", () => {
 $("shuffle").addEventListener("click", shuffle);
 $("enter").addEventListener("click", submit);
 
+window.addEventListener("keydown", (e) => {
+  if (OUTER.includes(e.key) || CENTER.includes(e.key)) {
+    current += e.key;
+    renderCurrent();
+  } else if (e.key === "Backspace") {
+    current = current.slice(0, -1);
+    renderCurrent();
+  }
+});
+
 buildHive();
 render();
