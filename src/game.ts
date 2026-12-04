@@ -113,26 +113,34 @@ function shuffle() {
   buildHive();
 }
 
+function addCharToCurrent(char: string) {
+  current += char;
+  renderCurrent();
+}
+
+function delCharFromCurrent() {
+  current = current.slice(0, -1);
+  renderCurrent();
+}
+
 tiles.forEach((tile) => {
   tile.addEventListener("click", () => {
-    current += tile.dataset.letter;
-    renderCurrent();
+    tile.dataset.letter && addCharToCurrent(tile.dataset.letter);
   });
 });
 $("delete").addEventListener("click", () => {
-  current = current.slice(0, -1);
-  renderCurrent();
+  delCharFromCurrent();
 });
 $("shuffle").addEventListener("click", shuffle);
 $("enter").addEventListener("click", submit);
 
 window.addEventListener("keydown", (e) => {
   if (OUTER.includes(e.key) || CENTER.includes(e.key)) {
-    current += e.key;
-    renderCurrent();
+    addCharToCurrent(e.key);
   } else if (e.key === "Backspace") {
-    current = current.slice(0, -1);
-    renderCurrent();
+    delCharFromCurrent();
+  } else {
+    return;
   }
 });
 
