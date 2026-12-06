@@ -1,5 +1,5 @@
 import { defineConfig } from "vite";
 
 export default defineConfig({
-  base: "/3blue.github.io/wordgame/",
+  base: "/wordgame/",
 });
