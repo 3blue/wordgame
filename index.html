@@ -1,244 +1,244 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>WordLab</title>
-<!-- Home-screen app mode: "Add to Home Screen" opens full-screen with this name and icon. -->
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="assets/icons/icon-180.png">
-<link rel="icon" type="image/png" href="assets/icons/icon-192.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="WordLab">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#90d4ea">
-<style>
-  :root {
-    --sky: #90d4ea;
-    --bar: #f6d46e;
-    --stripe: #f0a374;
-    --ink: #111;
-    --ring: #f2c230;
-  }
-  * { box-sizing: border-box; }
-  /* App-like shell: the page never scrolls or rubber-bands; content shrinks to fit. */
-  html, body {
-    margin: 0;
-    height: 100%;
-    overflow: hidden;
-    overscroll-behavior: none;
-  }
-  body {
-    background: var(--sky);
-    color: var(--ink);
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-    -webkit-text-size-adjust: 100%;
-  }
-  button {
-    font: inherit;
-    color: inherit;
-    background: none;
-    border: 0;
-    padding: 0;
-    cursor: pointer;
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
-  }
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+		<title>WordLab</title>
+		<!-- Home-screen app mode: "Add to Home Screen" opens full-screen with this name and icon. -->
+		<link rel="manifest" href="manifest.webmanifest">
+		<link rel="apple-touch-icon" href="assets/icons/icon-180.png">
+		<link rel="icon" type="image/png" href="assets/icons/icon-192.png">
+		<meta name="apple-mobile-web-app-capable" content="yes">
+		<meta name="mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-title" content="WordLab">
+		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+		<meta name="theme-color" content="#90d4ea">
+		<style>
+			:root {
+				--sky: #90d4ea;
+				--bar: #f6d46e;
+				--stripe: #f0a374;
+				--ink: #111;
+				--ring: #f2c230;
+			}
+			* { box-sizing: border-box; }
+			/* App-like shell: the page never scrolls or rubber-bands; content shrinks to fit. */
+			html, body {
+				margin: 0;
+				height: 100%;
+				overflow: hidden;
+				overscroll-behavior: none;
+			}
+			body {
+				background: var(--sky);
+				color: var(--ink);
+				font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+				-webkit-text-size-adjust: 100%;
+			}
+			button {
+				font: inherit;
+				color: inherit;
+				background: none;
+				border: 0;
+				padding: 0;
+				cursor: pointer;
+				touch-action: manipulation;
+				-webkit-tap-highlight-color: transparent;
+			}
+			
+			#app {
+				max-width: 480px;
+				height: 100vh;
+				height: 100dvh; /* tracks Safari's toolbars as they show/hide */
+				overflow: hidden;
+				margin: 0 auto;
+				padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+				display: flex;
+				flex-direction: column;
+			}
+			
+			/* Found words: fill top-to-bottom in columns. The panel takes up to ~a quarter
+			of the screen (max 10 rows) and shows as many rows as fit. */
+			#found {
+				flex: 0 0 auto;
+				list-style: none;
+				margin: 0;
+				padding: 1.25rem 1.5rem 0.75rem;
+				height: clamp(calc(5 * 1.3em + 2rem), 24dvh, calc(10 * 1.3em + 2rem));
+				font-size: 0.95rem;
+				line-height: 1.3;
+				display: grid;
+				grid-auto-flow: column;
+				grid-template-rows: repeat(auto-fill, 1.3em);
+				grid-auto-columns: minmax(5.5rem, max-content);
+				column-gap: 1.25rem;
+				overflow-x: auto;
+				overflow-y: hidden;
+			}
+			#found li { text-transform: capitalize; white-space: nowrap; }
+			
+			/* Yellow status bar with thin white/orange stripes above and below. */
+			#status {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				padding: 0.55rem 1.25rem;
+				background: var(--bar);
+				font-weight: 600;
+				font-size: 0.95rem;
+				box-shadow:
+				0 -2px 0 var(--stripe), 0 -5px 0 #fff,
+				0 2px 0 var(--stripe), 0 5px 0 #fff;
+				margin: 5px 0;
+			}
+			
+			#play {
+				/* Height left over for the controls besides the hive (message, current word,
+				buttons, gaps). The hive gets whatever remains. */
+				--hive-reserve: 11rem;
+				flex: 1;
+				min-height: 0;
+				container-type: size;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				justify-content: space-evenly;
+				padding: 1rem 1rem 1.5rem;
+				gap: 0.5rem;
+			}
+			
+			/* Hexagon of tiles joined to the center by spokes. */
+			#hive {
+				position: relative;
+				width: min(80vw, 340px, 42dvh); /* fallback without container queries */
+				width: min(80vw, 340px, 100cqh - var(--hive-reserve));
+				flex: 0 0 auto;
+				aspect-ratio: 1;
+			}
+			#hive svg {
+				position: absolute;
+				inset: 0;
+				width: 100%;
+				height: 100%;
+			}
+			.tile {
+				position: absolute;
+				width: 26%;
+				aspect-ratio: 1;
+				border-radius: 50%;
+				transform: translate(-50%, -50%);
+				background-color: #000;
+				background-position: center;
+				background-size: 167%;
+				background-repeat: no-repeat;
+				box-shadow: 0 0 0 1px var(--ring), 0 0 0 3px #000, 2px 3px 4px rgba(0, 0, 0, 0.35);
+				transition: transform 80ms ease;
+			}
+			.tile:active { transform: translate(-50%, -50%) scale(0.92); }
+			.tile:nth-of-type(1) { left: 50%;    top: 50%; }   /* center */
+			.tile:nth-of-type(2) { left: 50%;    top: 13%; }   /* top */
+			.tile:nth-of-type(3) { left: 82.04%; top: 31.5%; } /* upper right */
+			.tile:nth-of-type(4) { left: 82.04%; top: 68.5%; } /* lower right */
+			.tile:nth-of-type(5) { left: 50%;    top: 87%; }   /* bottom */
+			.tile:nth-of-type(6) { left: 17.96%; top: 68.5%; } /* lower left */
+			.tile:nth-of-type(7) { left: 17.96%; top: 31.5%; } /* upper left */
+			
+			#message {
+				margin: 0;
+				min-height: 2.6em; /* two lines, so the layout doesn't shift between messages */
+				font-style: italic;
+				font-size: 0.95rem;
+				text-align: center;
+			}
+			
+			#current {
+				margin: 0;
+				min-height: 1.2em;
+				font-size: 2.2rem;
+				line-height: 1.2;
+				letter-spacing: 0.02em;
+				text-transform: uppercase;
+				text-align: center;
+				word-break: break-all;
+			}
+			
+			#controls {
+				width: 100%;
+				display: grid;
+				grid-template-columns: 1fr auto 1fr;
+				align-items: center;
+			}
+			#controls .word-btn {
+				font-size: 1.6rem;
+				font-weight: 700;
+				padding: 0.5rem 0;
+			}
+			#shuffle { width: 3.5rem; height: 3.5rem; }
+			#shuffle svg { width: 100%; height: 100%; }
+			#controls button:active { opacity: 0.6; }
+			
+			/* Short screens (iPhone SE, any phone with Safari's toolbars showing). */
+			@media (max-height: 700px) {
+				#found { padding-top: 0.75rem; padding-bottom: 0.5rem; }
+				#play {
+					--hive-reserve: 9rem;
+					padding: 0.5rem 1rem 0.75rem;
+					gap: 0.25rem;
+				}
+				#message { font-size: 0.85rem; }
+				#current { font-size: 1.8rem; }
+				#controls .word-btn { font-size: 1.4rem; padding: 0.25rem 0; }
+				#shuffle { width: 3rem; height: 3rem; }
+			}
+		</style>
+	</head>
+	<body>
+		<div id="app">
+			<ol id="found" aria-label="Found words"></ol>
 
-  #app {
-    max-width: 480px;
-    height: 100vh;
-    height: 100dvh; /* tracks Safari's toolbars as they show/hide */
-    overflow: hidden;
-    margin: 0 auto;
-    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
-    display: flex;
-    flex-direction: column;
-  }
+			<div id="status">
+				<span id="score"></span>
+				<span id="count"></span>
+			</div>
 
-  /* Found words: fill top-to-bottom in columns. The panel takes up to ~a quarter
-     of the screen (max 10 rows) and shows as many rows as fit. */
-  #found {
-    flex: 0 0 auto;
-    list-style: none;
-    margin: 0;
-    padding: 1.25rem 1.5rem 0.75rem;
-    height: clamp(calc(5 * 1.3em + 2rem), 24dvh, calc(10 * 1.3em + 2rem));
-    font-size: 0.95rem;
-    line-height: 1.3;
-    display: grid;
-    grid-auto-flow: column;
-    grid-template-rows: repeat(auto-fill, 1.3em);
-    grid-auto-columns: minmax(5.5rem, max-content);
-    column-gap: 1.25rem;
-    overflow-x: auto;
-    overflow-y: hidden;
-  }
-  #found li { text-transform: capitalize; white-space: nowrap; }
+			<main id="play">
+				<div id="hive">
+					<svg viewBox="0 0 100 100" aria-hidden="true">
+						<g stroke="#000" stroke-width="0.8">
+							<line x1="50" y1="50" x2="50" y2="13"/>
+							<line x1="50" y1="50" x2="82.04" y2="31.5"/>
+							<line x1="50" y1="50" x2="82.04" y2="68.5"/>
+							<line x1="50" y1="50" x2="50" y2="87"/>
+							<line x1="50" y1="50" x2="17.96" y2="68.5"/>
+							<line x1="50" y1="50" x2="17.96" y2="31.5"/>
+						</g>
+					</svg>
+					<button class="tile" type="button"></button>
+					<button class="tile" type="button"></button>
+					<button class="tile" type="button"></button>
+					<button class="tile" type="button"></button>
+					<button class="tile" type="button"></button>
+					<button class="tile" type="button"></button>
+					<button class="tile" type="button"></button>
+				</div>
 
-  /* Yellow status bar with thin white/orange stripes above and below. */
-  #status {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 0.55rem 1.25rem;
-    background: var(--bar);
-    font-weight: 600;
-    font-size: 0.95rem;
-    box-shadow:
-      0 -2px 0 var(--stripe), 0 -5px 0 #fff,
-      0 2px 0 var(--stripe), 0 5px 0 #fff;
-    margin: 5px 0;
-  }
+				<p id="message">Make words of 4+ letters. Every word must use the center letter.</p>
+				<p id="current" aria-live="polite"></p>
 
-  #play {
-    /* Height left over for the controls besides the hive (message, current word,
-       buttons, gaps). The hive gets whatever remains. */
-    --hive-reserve: 11rem;
-    flex: 1;
-    min-height: 0;
-    container-type: size;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-evenly;
-    padding: 1rem 1rem 1.5rem;
-    gap: 0.5rem;
-  }
-
-  /* Hexagon of tiles joined to the center by spokes. */
-  #hive {
-    position: relative;
-    width: min(80vw, 340px, 42dvh); /* fallback without container queries */
-    width: min(80vw, 340px, 100cqh - var(--hive-reserve));
-    flex: 0 0 auto;
-    aspect-ratio: 1;
-  }
-  #hive svg {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-  }
-  .tile {
-    position: absolute;
-    width: 26%;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    transform: translate(-50%, -50%);
-    background-color: #000;
-    background-position: center;
-    background-size: 167%;
-    background-repeat: no-repeat;
-    box-shadow: 0 0 0 1px var(--ring), 0 0 0 3px #000, 2px 3px 4px rgba(0, 0, 0, 0.35);
-    transition: transform 80ms ease;
-  }
-  .tile:active { transform: translate(-50%, -50%) scale(0.92); }
-  .tile:nth-of-type(1) { left: 50%;    top: 50%; }   /* center */
-  .tile:nth-of-type(2) { left: 50%;    top: 13%; }   /* top */
-  .tile:nth-of-type(3) { left: 82.04%; top: 31.5%; } /* upper right */
-  .tile:nth-of-type(4) { left: 82.04%; top: 68.5%; } /* lower right */
-  .tile:nth-of-type(5) { left: 50%;    top: 87%; }   /* bottom */
-  .tile:nth-of-type(6) { left: 17.96%; top: 68.5%; } /* lower left */
-  .tile:nth-of-type(7) { left: 17.96%; top: 31.5%; } /* upper left */
-
-  #message {
-    margin: 0;
-    min-height: 2.6em; /* two lines, so the layout doesn't shift between messages */
-    font-style: italic;
-    font-size: 0.95rem;
-    text-align: center;
-  }
-
-  #current {
-    margin: 0;
-    min-height: 1.2em;
-    font-size: 2.2rem;
-    line-height: 1.2;
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
-    text-align: center;
-    word-break: break-all;
-  }
-
-  #controls {
-    width: 100%;
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: center;
-  }
-  #controls .word-btn {
-    font-size: 1.6rem;
-    font-weight: 700;
-    padding: 0.5rem 0;
-  }
-  #shuffle { width: 3.5rem; height: 3.5rem; }
-  #shuffle svg { width: 100%; height: 100%; }
-  #controls button:active { opacity: 0.6; }
-
-  /* Short screens (iPhone SE, any phone with Safari's toolbars showing). */
-  @media (max-height: 700px) {
-    #found { padding-top: 0.75rem; padding-bottom: 0.5rem; }
-    #play {
-      --hive-reserve: 9rem;
-      padding: 0.5rem 1rem 0.75rem;
-      gap: 0.25rem;
-    }
-    #message { font-size: 0.85rem; }
-    #current { font-size: 1.8rem; }
-    #controls .word-btn { font-size: 1.4rem; padding: 0.25rem 0; }
-    #shuffle { width: 3rem; height: 3rem; }
-  }
-</style>
-</head>
-<body>
-<div id="app">
-  <ol id="found" aria-label="Found words"></ol>
-
-  <div id="status">
-    <span id="score"></span>
-    <span id="count"></span>
-  </div>
-
-  <main id="play">
-    <div id="hive">
-      <svg viewBox="0 0 100 100" aria-hidden="true">
-        <g stroke="#000" stroke-width="0.8">
-          <line x1="50" y1="50" x2="50" y2="13"/>
-          <line x1="50" y1="50" x2="82.04" y2="31.5"/>
-          <line x1="50" y1="50" x2="82.04" y2="68.5"/>
-          <line x1="50" y1="50" x2="50" y2="87"/>
-          <line x1="50" y1="50" x2="17.96" y2="68.5"/>
-          <line x1="50" y1="50" x2="17.96" y2="31.5"/>
-        </g>
-      </svg>
-      <button class="tile" type="button"></button>
-      <button class="tile" type="button"></button>
-      <button class="tile" type="button"></button>
-      <button class="tile" type="button"></button>
-      <button class="tile" type="button"></button>
-      <button class="tile" type="button"></button>
-      <button class="tile" type="button"></button>
-    </div>
-
-    <p id="message">Make words of 4+ letters. Every word must use the center letter.</p>
-    <p id="current" aria-live="polite"></p>
-
-    <div id="controls">
-      <button id="delete" class="word-btn" type="button">Delete</button>
-      <button id="shuffle" type="button" aria-label="Shuffle letters">
-        <svg viewBox="0 0 48 48" fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M10 20a15 15 0 0 1 27-5"/>
-          <path d="M38 8v8h-8"/>
-          <path d="M38 28a15 15 0 0 1-27 5"/>
-          <path d="M10 40v-8h8"/>
-        </svg>
-      </button>
-      <button id="enter" class="word-btn" type="button">Enter</button>
-    </div>
-  </main>
-</div>
-<script src="game.js"></script>
-</body>
+				<div id="controls">
+					<button id="delete" class="word-btn" type="button">Delete</button>
+					<button id="shuffle" type="button" aria-label="Shuffle letters">
+						<svg viewBox="0 0 48 48" fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<path d="M10 20a15 15 0 0 1 27-5"/>
+							<path d="M38 8v8h-8"/>
+							<path d="M38 28a15 15 0 0 1-27 5"/>
+							<path d="M10 40v-8h8"/>
+						</svg>
+					</button>
+					<button id="enter" class="word-btn" type="button">Enter</button>
+				</div>
+			</main>
+		</div>
+		<script type="module" src="/src/game.js"></script>
+	</body>
 </html>
