@@ -14,6 +14,7 @@
     "dev": "vite",
     "typecheck": "tsc",
     "build": "tsc && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "fetch-puzzles": "bun scripts/fetch-puzzles.ts"
   }
 }
