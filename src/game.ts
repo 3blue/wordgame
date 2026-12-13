@@ -1,29 +1,18 @@
-// One hardcoded puzzle. Later: generate puzzles from a real word list.
-const CENTER = "v";
-const OUTER = ["c", "d", "e", "i", "t", "u"];
-const ANSWERS = [
-  "deductive", // pangram
-  "civet",
-  "civic",
-  "deceive",
-  "deceived",
-  "detective",
-  "device",
-  "dive",
-  "dived",
-  "divide",
-  "divided",
-  "divvied",
-  "duvet",
-  "evict",
-  "evicted",
-  "evictee",
-  "ivied",
-  "vetted",
-  "vice",
-  "vied",
-  "vivid",
-];
+import { puzzleDate, type Puzzle } from "./puzzle.ts";
+
+// Today's NYT puzzle, from public/puzzles.json (written by scripts/fetch-puzzles.ts).
+const date = puzzleDate();
+const puzzle: Puzzle | undefined = await fetch(import.meta.env.BASE_URL + "puzzles.json", {
+  cache: "no-cache",
+})
+  .then((res) => res.json())
+  .then((puzzles) => puzzles[date])
+  .catch(() => undefined);
+if (!puzzle) {
+  document.getElementById("message")!.textContent = "Today's puzzle isn't available.";
+  throw new Error(`No puzzle for ${date}.`); // stop: there is nothing to play
+}
+const { center: CENTER, outer: OUTER, answers: ANSWERS } = puzzle;
 
 const found: string[] = [];
 let score = 0;
@@ -179,6 +168,15 @@ window.addEventListener("keydown", (e) => {
     return;
   }
 });
+
+// At midnight Pacific a new puzzle is out: offer to load it. Tappable, because
+// a home-screen app on iPhone has no reload button or pull-to-refresh.
+setInterval(() => {
+  if (puzzleDate() !== date) {
+    $("message").textContent = "New puzzle! Tap here to load it.";
+    $("message").onclick = () => location.reload();
+  }
+}, 1000);
 
 setLetterColor(letterColor);
 render();
