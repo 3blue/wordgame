@@ -34,7 +34,7 @@ for (let i = 0; i <= DAYS_AHEAD; i++) {
   const puzzle = await fetchPuzzle(date);
   if (!puzzle) {
     if (i === 0) throw new Error(`No puzzle for today (${today}).`);
-    break;
+    continue;
   }
   puzzles[date] = puzzle;
 }
