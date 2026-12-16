@@ -139,14 +139,14 @@
 				transition: transform 80ms ease;
 			}
 			.tile:active { transform: translate(-50%, -50%) scale(0.92); }
-			/* Letter positions: a hexagon, measured from the ovals of the old Grey Spokes.png. */
-			.tile:nth-of-type(1) { left: 50.9%; top: 49.8%; } /* center */
-			.tile:nth-of-type(2) { left: 50.9%; top: 14.1%; } /* top */
-			.tile:nth-of-type(3) { left: 83.4%; top: 32.0%; } /* upper right */
-			.tile:nth-of-type(4) { left: 83.4%; top: 66.6%; } /* lower right */
-			.tile:nth-of-type(5) { left: 50.9%; top: 85.5%; } /* bottom */
-			.tile:nth-of-type(6) { left: 18.4%; top: 67.2%; } /* lower left */
-			.tile:nth-of-type(7) { left: 18.4%; top: 32.6%; } /* upper left */
+			/* Letter positions: a regular hexagon (radius 36%) centered on the spokes. */
+			.tile:nth-of-type(1) { left: 50%; top: 50%; } /* center */
+			.tile:nth-of-type(2) { left: 50%; top: 14%; } /* top */
+			.tile:nth-of-type(3) { left: 81.2%; top: 32%; } /* upper right */
+			.tile:nth-of-type(4) { left: 81.2%; top: 68%; } /* lower right */
+			.tile:nth-of-type(5) { left: 50%; top: 86%; } /* bottom */
+			.tile:nth-of-type(6) { left: 18.8%; top: 68%; } /* lower left */
+			.tile:nth-of-type(7) { left: 18.8%; top: 32%; } /* upper left */
 			
 			#message {
 				margin: 0;
