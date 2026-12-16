@@ -46,6 +46,9 @@ button {
   padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
   display: flex;
   flex-direction: column;
+
+  transform-origin: 0 0;
+  touch-action: none;
 }
 
 /* Found words: fill top-to-bottom in columns. The panel takes up to ~a quarter
