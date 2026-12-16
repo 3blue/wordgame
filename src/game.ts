@@ -79,34 +79,6 @@ function renderCurrent() {
   $("current").textContent = current;
 }
 
-// Letter colour: one of the letter packs in assets/<Color> Letters/, remembered per device.
-const LETTER_COLORS = ["Black", "White", "Gold"] as const;
-type LetterColor = (typeof LETTER_COLORS)[number];
-const COLOR_KEY = "wordlab-letter-color";
-const isLetterColor = (c: string | null): c is LetterColor =>
-  (LETTER_COLORS as readonly (string | null)[]).includes(c);
-
-function loadLetterColor(): LetterColor {
-  try {
-    const saved = localStorage.getItem(COLOR_KEY);
-    if (isLetterColor(saved)) return saved;
-  } catch {}
-  return "Black";
-}
-let letterColor = loadLetterColor();
-const swatches = document.querySelectorAll<HTMLElement>("#letter-colors button");
-
-function setLetterColor(color: LetterColor) {
-  letterColor = color;
-  try {
-    localStorage.setItem(COLOR_KEY, color);
-  } catch {}
-  swatches.forEach((s) =>
-    s.setAttribute("aria-checked", String(s.dataset.color === color)),
-  );
-  buildHive();
-}
-
 // Tile 0 is the center; tiles 1-6 go clockwise from the top.
 const tiles = document.querySelectorAll<HTMLElement>("#hive .tile");
 
@@ -116,8 +88,7 @@ function buildHive() {
     if (tile) {
       tile.dataset.letter = letter;
       tile.setAttribute("aria-label", letter.toUpperCase());
-      tile.style.backgroundImage =
-        'url("assets/' + letterColor + "%20Letters/" + letter.toUpperCase() + '.png")';
+      tile.textContent = letter.toUpperCase();
     }
   });
 }
@@ -149,12 +120,6 @@ $("delete").addEventListener("click", () => {
   delCharFromCurrent();
 });
 $("shuffle").addEventListener("click", shuffle);
-swatches.forEach((s) => {
-  s.addEventListener("click", () => {
-    const c = s.dataset.color ?? null;
-    if (isLetterColor(c)) setLetterColor(c);
-  });
-});
 $("enter").addEventListener("click", submit);
 
 window.addEventListener("keydown", (e) => {
@@ -178,5 +143,5 @@ setInterval(() => {
   }
 }, 1000);
 
-setLetterColor(letterColor);
+buildHive();
 render();
