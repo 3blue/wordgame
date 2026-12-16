@@ -39,7 +39,6 @@ button {
 }
 
 #app {
-  max-width: 480px;
   height: 100vh;
   height: 100dvh; /* tracks Safari's toolbars as they show/hide */
   overflow: hidden;
@@ -76,6 +75,7 @@ button {
 /* Pale yellow status bar: points on the left, word count on the right. */
 #status {
   display: flex;
+  max-width: 100%;
   justify-content: space-between;
   align-items: center;
   gap: 0.75rem;
