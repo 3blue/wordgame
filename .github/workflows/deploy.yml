@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Weekly (Mondays 22:17 UTC). Each run publishes up to 4 weeks of puzzles, so the
+  # site always has about 3 weeks of buffer, and one missed run is harmless.
+  # Avoiding the top of the hour is best because most GitHub jobs trigger then, causing congestion.
+  schedule:
+    - cron: "17 22 * * 1"
 
 permissions:
   contents: read
@@ -21,6 +26,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
+      - run: bun run fetch-puzzles
       - run: bun run build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4

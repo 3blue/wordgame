@@ -1,29 +1,18 @@
-// One hardcoded puzzle. Later: generate puzzles from a real word list.
-const CENTER = "v";
-const OUTER = ["c", "d", "e", "i", "t", "u"];
-const ANSWERS = [
-  "deductive", // pangram
-  "civet",
-  "civic",
-  "deceive",
-  "deceived",
-  "detective",
-  "device",
-  "dive",
-  "dived",
-  "divide",
-  "divided",
-  "divvied",
-  "duvet",
-  "evict",
-  "evicted",
-  "evictee",
-  "ivied",
-  "vetted",
-  "vice",
-  "vied",
-  "vivid",
-];
+import { puzzleDate, type Puzzle } from "./puzzle.ts";
+
+// Today's NYT puzzle, from public/puzzles.json (written by scripts/fetch-puzzles.ts).
+const date = puzzleDate();
+const puzzle: Puzzle | undefined = await fetch(import.meta.env.BASE_URL + "puzzles.json", {
+  cache: "no-cache",
+})
+  .then((res) => res.json())
+  .then((puzzles) => puzzles[date])
+  .catch(() => undefined);
+if (!puzzle) {
+  document.getElementById("message")!.textContent = "Today's puzzle isn't available.";
+  throw new Error(`No puzzle for ${date}.`); // stop: there is nothing to play
+}
+const { center: CENTER, outer: OUTER, answers: ANSWERS } = puzzle;
 
 const found: string[] = [];
 let score = 0;
@@ -90,34 +79,6 @@ function renderCurrent() {
   $("current").textContent = current;
 }
 
-// Letter colour: one of the letter packs in assets/<Color> Letters/, remembered per device.
-const LETTER_COLORS = ["Black", "White", "Gold"] as const;
-type LetterColor = (typeof LETTER_COLORS)[number];
-const COLOR_KEY = "wordlab-letter-color";
-const isLetterColor = (c: string | null): c is LetterColor =>
-  (LETTER_COLORS as readonly (string | null)[]).includes(c);
-
-function loadLetterColor(): LetterColor {
-  try {
-    const saved = localStorage.getItem(COLOR_KEY);
-    if (isLetterColor(saved)) return saved;
-  } catch {}
-  return "Black";
-}
-let letterColor = loadLetterColor();
-const swatches = document.querySelectorAll<HTMLElement>("#letter-colors button");
-
-function setLetterColor(color: LetterColor) {
-  letterColor = color;
-  try {
-    localStorage.setItem(COLOR_KEY, color);
-  } catch {}
-  swatches.forEach((s) =>
-    s.setAttribute("aria-checked", String(s.dataset.color === color)),
-  );
-  buildHive();
-}
-
 // Tile 0 is the center; tiles 1-6 go clockwise from the top.
 const tiles = document.querySelectorAll<HTMLElement>("#hive .tile");
 
@@ -127,8 +88,7 @@ function buildHive() {
     if (tile) {
       tile.dataset.letter = letter;
       tile.setAttribute("aria-label", letter.toUpperCase());
-      tile.style.backgroundImage =
-        'url("assets/' + letterColor + "%20Letters/" + letter.toUpperCase() + '.png")';
+      tile.textContent = letter.toUpperCase();
     }
   });
 }
@@ -160,12 +120,6 @@ $("delete").addEventListener("click", () => {
   delCharFromCurrent();
 });
 $("shuffle").addEventListener("click", shuffle);
-swatches.forEach((s) => {
-  s.addEventListener("click", () => {
-    const c = s.dataset.color ?? null;
-    if (isLetterColor(c)) setLetterColor(c);
-  });
-});
 $("enter").addEventListener("click", submit);
 
 window.addEventListener("keydown", (e) => {
@@ -180,5 +134,14 @@ window.addEventListener("keydown", (e) => {
   }
 });
 
-setLetterColor(letterColor);
+// At midnight Pacific a new puzzle is out: offer to load it. Tappable, because
+// a home-screen app on iPhone has no reload button or pull-to-refresh.
+setInterval(() => {
+  if (puzzleDate() !== date) {
+    $("message").textContent = "New puzzle! Tap here to load it.";
+    $("message").onclick = () => location.reload();
+  }
+}, 1000);
+
+buildHive();
 render();

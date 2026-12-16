@@ -14,6 +14,12 @@
 		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 		<meta name="theme-color" content="#bbddee">
 		<style>
+			/* Source Sans 3 (SIL Open Font License, see fonts/SourceSans3-LICENSE.md). */
+			@font-face {
+				font-family: "Source Sans 3";
+				src: url("fonts/SourceSans3-Regular.woff2") format("woff2");
+				font-display: swap;
+			}
 			:root {
 				--sky: #bbddee;
 				--bar: #fff58d;
@@ -77,8 +83,7 @@
 			}
 			#found li { text-transform: capitalize; white-space: nowrap; }
 			
-			/* Pale yellow status bar: points on the left, letter-colour picker in the
-			middle, word count on the right. */
+			/* Pale yellow status bar: points on the left, word count on the right. */
 			#status {
 				display: flex;
 				justify-content: space-between;
@@ -89,18 +94,6 @@
 				font-weight: 500;
 				font-size: 0.9rem;
 			}
-			#letter-colors { display: flex; gap: 0.45rem; }
-			#letter-colors button {
-				width: 14px;
-				height: 14px;
-				border-radius: 50%;
-				box-shadow: 0 0 0 1px var(--line);
-			}
-			#letter-colors button[aria-checked="true"] { box-shadow: 0 0 0 1px var(--bar), 0 0 0 2.5px var(--line); }
-			#letter-colors [data-color="Black"] { background: #000; }
-			#letter-colors [data-color="White"] { background: #fff; }
-			#letter-colors [data-color="Gold"] { background: linear-gradient(135deg, #8a6a2a, #f3dd9a 50%, #b08a3e); }
-			
 			#play {
 				/* Height left over for the controls besides the hive (message, current word,
 				buttons, gaps). The hive gets whatever remains. */
@@ -122,6 +115,7 @@
 				width: min(62vw, 260px, 100cqh - var(--hive-reserve));
 				flex: 0 0 auto;
 				aspect-ratio: 1501 / 1512;
+				container-type: inline-size; /* letters scale with the hive (cqw) */
 			}
 			#hive img {
 				position: absolute;
@@ -131,6 +125,7 @@
 				pointer-events: none;
 				user-select: none;
 				-webkit-user-select: none;
+				transform: rotate(30deg); /* puts the spokes between the letters */
 			}
 			.tile {
 				position: absolute;
@@ -138,13 +133,13 @@
 				height: 23.4%;
 				border-radius: 50%;
 				transform: translate(-50%, -50%);
-				background-position: center;
-				background-size: auto 66%;
-				background-repeat: no-repeat;
+				font-family: "Source Sans 3", sans-serif;
+				font-size: 22cqw;
+				line-height: 1;
 				transition: transform 80ms ease;
 			}
 			.tile:active { transform: translate(-50%, -50%) scale(0.92); }
-			/* Oval centers measured from Grey Spokes.png. */
+			/* Letter positions: a hexagon, measured from the ovals of the old Grey Spokes.png. */
 			.tile:nth-of-type(1) { left: 50.9%; top: 49.8%; } /* center */
 			.tile:nth-of-type(2) { left: 50.9%; top: 14.1%; } /* top */
 			.tile:nth-of-type(3) { left: 83.4%; top: 32.0%; } /* upper right */
@@ -155,7 +150,8 @@
 			
 			#message {
 				margin: 0;
-				min-height: 2.6em; /* two lines, so the layout doesn't shift between messages */
+				min-height: 1.3em;
+				white-space: nowrap; /* messages stay on one line */
 				font-style: italic;
 				font-size: 0.95rem;
 				text-align: center;
@@ -163,6 +159,7 @@
 			
 			#current {
 				margin: 0;
+				font-family: "Source Sans 3", sans-serif;
 				min-height: 1.2em;
 				font-size: 2.2rem;
 				line-height: 1.2;
@@ -218,17 +215,14 @@
 
 			<div id="status">
 				<span id="score"></span>
-				<div id="letter-colors" role="radiogroup" aria-label="Letter colour">
-					<button type="button" role="radio" data-color="Black" aria-label="Black letters"></button>
-					<button type="button" role="radio" data-color="White" aria-label="White letters"></button>
-					<button type="button" role="radio" data-color="Gold" aria-label="Gold letters"></button>
-				</div>
 				<span id="count"></span>
 			</div>
 
 			<main id="play">
+				<p id="current" aria-live="polite"></p>
+
 				<div id="hive">
-					<img src="assets/Grey%20Spokes.png" alt="" draggable="false">
+					<img src="assets/white%20spokes.png" alt="" draggable="false">
 					<button class="tile" type="button"></button>
 					<button class="tile" type="button"></button>
 					<button class="tile" type="button"></button>
@@ -238,8 +232,7 @@
 					<button class="tile" type="button"></button>
 				</div>
 
-				<p id="message">Make words of 4+ letters. Every word must use the center letter.</p>
-				<p id="current" aria-live="polite"></p>
+				<p id="message">Make 4+ letter words using the center letter.</p>
 
 				<div id="controls">
 					<button id="delete" class="word-btn" type="button">Delete</button>
