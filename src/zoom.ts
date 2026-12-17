@@ -15,7 +15,6 @@ const MAX = 1.6;
 function setScale(s: number) {
   scale = Math.min(MAX, Math.max(MIN, s));
   if (hive) hive.style.transform = `scale(${scale})`;
-  console.log(scale);
 }
 
 // Ctrl/Cmd + wheel, plus trackpad pinch (Chrome/Edge/Firefox), only while over the element
