@@ -47,9 +47,6 @@ button {
   padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
   display: flex;
   flex-direction: column;
-
-  transform-origin: 0 0;
-  touch-action: none;
 }
 
 /* Found words: fill top-to-bottom in columns. The panel takes up to ~a quarter
@@ -91,22 +88,77 @@ button {
   /* Height left over for the controls besides the hive (message, current word,
 				buttons, gaps). The hive gets whatever remains. */
   --hive-reserve: 12rem;
+  --play-pad-x: 1rem;
+  padding: 1rem var(--play-pad-x) 1.5rem;
   flex: 1;
   min-height: 0;
   container-type: size;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-evenly;
-  padding: 1rem 1rem 1.5rem;
   gap: 0.5rem;
 }
 
+.zoom-controls {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.zoom-controls button {
+  min-width: 22px;
+  min-height: 22px;
+  padding: 0 0.75rem;
+  line-height: 1;
+  color: #222;
+  background: #f4f4f4;
+  border: 1px solid #bbb;
+  border-radius: 8px;
+  box-shadow: 0 2px 0 #bbb;
+  transition:
+    background 0.1s,
+    transform 0.05s,
+    box-shadow 0.05s;
+}
+
+.zoom-controls button:hover {
+  background: #e8e8e8;
+}
+
+.zoom-controls button:active {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 #bbb;
+}
+
+.zoom-controls button:focus-visible {
+  outline: 3px solid #1a73e8;
+  outline-offset: 2px;
+}
+
+.zoom-controls button[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: 0 2px 0 #bbb;
+}
+
+#hive-slot {
+  --hive-base: min(62vw, 260px, 100cqw, 100cqh - var(--hive-reserve));
+
+  /* fill all the height the other controls don't need, plus the side padding */
+  flex: 1 1 0;
+  min-height: 0;
+  align-self: stretch;
+  margin-inline: calc(-1 * var(--play-pad-x));
+
+  display: grid;
+  place-items: center;
+  touch-action: none;
+}
+
 #hive {
+  --zoom: 1;
+  width: calc(var(--hive-base) * var(--zoom));
   position: relative;
-  width: min(62vw, 260px, 36dvh); /* fallback without container queries */
-  width: min(62vw, 260px, 100cqh - var(--hive-reserve));
-  flex: 0 0 auto;
   aspect-ratio: 1501 / 1512;
   container-type: inline-size; /* letters scale with the hive (cqw) */
 }
@@ -224,7 +276,7 @@ button {
   }
   #play {
     --hive-reserve: 10rem;
-    padding: 0.5rem 1rem 0.75rem;
+    padding: 0.5rem var(--play-pad-x) 0.75rem;
     gap: 0.25rem;
   }
   #message {

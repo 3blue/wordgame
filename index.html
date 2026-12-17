@@ -27,19 +27,24 @@
 			<main id="play">
 				<p id="current" aria-live="polite"></p>
 
-				<div id="hive">
-					<img src="assets/white%20spokes.png" alt="" draggable="false">
-					<button class="tile" type="button"></button>
-					<button class="tile" type="button"></button>
-					<button class="tile" type="button"></button>
-					<button class="tile" type="button"></button>
-					<button class="tile" type="button"></button>
-					<button class="tile" type="button"></button>
-					<button class="tile" type="button"></button>
+				<div id="hive-slot">
+					<div id="hive">
+						<img src="assets/white%20spokes.png" alt="" draggable="false">
+						<button class="tile" type="button"></button>
+						<button class="tile" type="button"></button>
+						<button class="tile" type="button"></button>
+						<button class="tile" type="button"></button>
+						<button class="tile" type="button"></button>
+						<button class="tile" type="button"></button>
+						<button class="tile" type="button"></button>
+					</div>
 				</div>
 
 				<p id="message">Make 4+ letter words using the center letter.</p>
-
+				<div class="zoom-controls">
+					<button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+					<button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+				</div>
 				<div id="controls">
 					<button id="delete" class="word-btn" type="button">Delete</button>
 					<button id="shuffle" type="button" aria-label="Shuffle letters">
