@@ -1,15 +1,20 @@
 import { puzzleDate, type Puzzle } from "./puzzle.ts";
+import "./zoom.ts";
 
 // Today's NYT puzzle, from public/puzzles.json (written by scripts/fetch-puzzles.ts).
 const date = puzzleDate();
-const puzzle: Puzzle | undefined = await fetch(import.meta.env.BASE_URL + "puzzles.json", {
-  cache: "no-cache",
-})
+const puzzle: Puzzle | undefined = await fetch(
+  import.meta.env.BASE_URL + "puzzles.json",
+  {
+    cache: "no-cache",
+  },
+)
   .then((res) => res.json())
   .then((puzzles) => puzzles[date])
   .catch(() => undefined);
 if (!puzzle) {
-  document.getElementById("message")!.textContent = "Today's puzzle isn't available.";
+  document.getElementById("message")!.textContent =
+    "Today's puzzle isn't available.";
   throw new Error(`No puzzle for ${date}.`); // stop: there is nothing to play
 }
 const { center: CENTER, outer: OUTER, answers: ANSWERS } = puzzle;
