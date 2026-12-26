@@ -29,6 +29,19 @@
 			</div>
 
 			<main id="play">
+				<div id="controls">
+					<button id="delete" class="word-btn" type="button">Delete</button>
+					<button id="shuffle" type="button" aria-label="Shuffle letters">
+						<svg viewBox="0 0 48 48" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<path d="M10 20a15 15 0 0 1 27-5"/>
+							<path d="M38 8v8h-8"/>
+							<path d="M38 28a15 15 0 0 1-27 5"/>
+							<path d="M10 40v-8h8"/>
+						</svg>
+					</button>
+					<button id="enter" class="word-btn" type="button">Enter</button>
+				</div>
+				<p id="message">Make 4+ letter words using the center letter.</p>
 				<p id="current" aria-live="polite"></p>
 
 				<div id="hive-slot">
@@ -42,20 +55,6 @@
 						<button class="tile" type="button"></button>
 						<button class="tile" type="button"></button>
 					</div>
-				</div>
-
-				<p id="message">Make 4+ letter words using the center letter.</p>
-				<div id="controls">
-					<button id="delete" class="word-btn" type="button">Delete</button>
-					<button id="shuffle" type="button" aria-label="Shuffle letters">
-						<svg viewBox="0 0 48 48" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-							<path d="M10 20a15 15 0 0 1 27-5"/>
-							<path d="M38 8v8h-8"/>
-							<path d="M38 28a15 15 0 0 1-27 5"/>
-							<path d="M10 40v-8h8"/>
-						</svg>
-					</button>
-					<button id="enter" class="word-btn" type="button">Enter</button>
 				</div>
 			</main>
 		</div>
