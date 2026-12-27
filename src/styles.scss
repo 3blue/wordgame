@@ -218,7 +218,13 @@ button {
   font-style: italic;
   font-size: 0.95rem;
   text-align: center;
-  margin-bottom: 2rem;
+  margin-bottom: 1rem;
+}
+
+#current-container {
+  width: 100%;
+  background-color: #d6ebf5; // TODO: Finalize color and convert to variable.
+  border-radius: 1rem;
 }
 
 #current {
