@@ -1,5 +1,6 @@
 import { puzzleDate, type Puzzle } from "./puzzle.ts";
 import "./zoom.ts";
+import "./fitText.ts";
 
 // Today's NYT puzzle, from public/puzzles.json (written by scripts/fetch-puzzles.ts).
 const date = puzzleDate();

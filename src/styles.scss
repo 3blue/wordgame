@@ -240,6 +240,10 @@ button {
 }
 
 #current-container {
+  box-sizing: border-box;
+  height: 5rem;
+  margin-inline: auto;
+  align-content: center; /* keeps the text on the center line */
   width: 100%;
   background-color: #d6ebf5; // TODO: Finalize color and convert to variable.
   border-radius: 1rem;
@@ -254,7 +258,7 @@ button {
   letter-spacing: 0.02em;
   text-transform: uppercase;
   text-align: center;
-  word-break: break-all;
+  text-wrap: nowrap;
 }
 
 #controls {
@@ -302,9 +306,6 @@ button {
   }
   #message {
     font-size: 0.85rem;
-  }
-  #current {
-    font-size: 1.8rem;
   }
   #controls .word-btn {
     padding: 0.35rem 1rem;
