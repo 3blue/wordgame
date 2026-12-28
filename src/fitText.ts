@@ -1,10 +1,13 @@
+import { CONST } from "./const";
+
 const box = document.querySelector<HTMLElement>("#current");
 
 function fitText() {
   if (!box) return;
-  box.style.fontSize = "4rem";
+  box.style.fontSize = `${CONST.MAX_REM}rem`;
   const ratio = box.clientWidth / box.scrollWidth;
-  if (ratio < 1) box.style.fontSize = `max(1rem, ${4 * ratio * 0.98}rem)`;
+  if (ratio < 1)
+    box.style.fontSize = `max(${CONST.MIN_REM}rem, ${CONST.MAX_REM * ratio * CONST.SAFETY}rem)`;
 }
 
 if (box) {
